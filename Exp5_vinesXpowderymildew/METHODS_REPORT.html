@@ -1,0 +1,319 @@
+<title>Leaf-Disk Hyperspectral Methods</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column with a sticky stage index on wide screens; each stage = why / how / run / output */
+:root{
+  --bg:#f7f8f6; --surface:#ffffff; --ink:#15201c; --ink2:#4b5853; --rule:#dde3df; --code:#eef2ef;
+  --accent:#0f6e5a; --exp4:#1baf7a; --exp5:#6250d6; --hi:#eb6834; --lo:#2a78d6;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111715; --surface:#18201d; --ink:#e6ece9; --ink2:#a3b0ab; --rule:#2c3632; --code:#1f2925;
+  --accent:#4cc3a5; --exp4:#3fcf97; --exp5:#9a8cf0; --hi:#f08a5d; --lo:#6aa5ec; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --surface:#18201d; --ink:#e6ece9; --ink2:#a3b0ab; --rule:#2c3632; --code:#1f2925;
+  --accent:#4cc3a5; --exp4:#3fcf97; --exp5:#9a8cf0; --hi:#f08a5d; --lo:#6aa5ec; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{display:none}}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px;font-size:13.5px;max-height:100vh;overflow:auto}
+nav.toc a{display:block;color:var(--ink2);text-decoration:none;padding:3px 0}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+nav.toc .lbl{font:600 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px}
+main{min-width:0;max-width:760px}
+header{padding:48px 0 24px;border-bottom:1px solid var(--rule)}
+.eyebrow{font:600 12px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,5vw,42px)/1.1 var(--display);margin:12px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 26px/1.2 var(--display);margin:56px 0 12px;text-wrap:balance}
+h3{font:600 18px/1.3 var(--display);margin:28px 0 8px}
+p,li{max-width:68ch}
+.lede{font-size:18px;color:var(--ink2)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--ink2);margin-top:16px}
+code,pre{font-family:var(--mono);font-size:13.5px}
+:not(pre)>code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.5;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;margin:12px 0}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 12.5px/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.stage{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;margin:18px 0}
+.stage h2{margin-top:0}
+.num{font:600 13px/1 var(--mono);color:var(--accent);display:block;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 18px;margin-top:10px}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.grid>dt{margin-top:8px}}
+.grid dt{font:600 12px/1.6 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.grid dd{margin:0;min-width:0}
+.grid dd p:first-child{margin-top:0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0;font-size:13.5px}
+.flow span{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:5px 9px}
+.flow i{color:var(--ink2);font-style:normal}
+.e4{color:var(--exp4);font-weight:600}.e5{color:var(--exp5);font-weight:600}
+.note{border-left:3px solid var(--hi);padding:4px 0 4px 14px;color:var(--ink2);margin:14px 0}
+a{color:var(--accent)}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink2)}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <p class="lbl">Contents</p>
+  <a href="#overview">Overview</a>
+  <a href="#data">Data and design</a>
+  <a href="#s1">1 · Calibration and masks</a>
+  <a href="#s2">2 · Spectra and indices</a>
+  <a href="#s3">3 · Disease severity</a>
+  <a href="#s4">4 · Vein density</a>
+  <a href="#s5">5 · Vein-normalised association</a>
+  <a href="#s6">6 · Robustness checks</a>
+  <a href="#s7">7 · Mycelium frontier</a>
+  <a href="#s8">8 · PRI / PRIn hotspots</a>
+  <a href="#run">Reproduce it</a>
+  <a href="#results">Results</a>
+  <a href="#caveats">Caveats</a>
+</nav>
+
+<main>
+<header>
+  <p class="eyebrow">Methods report · Exp4 &amp; Exp5 · grapevine powdery mildew</p>
+  <h1>Leaf-disk hyperspectral methods</h1>
+  <p class="lede">How raw HyperBird cubes and BlackBird disease scores were turned into spectral signatures of defence and disease, why each step is there, and the exact commands to repeat it.</p>
+  <div class="meta"><span>Updated 2 Dec 2026</span><span>Python 3.13 · venv <code>~/.venvs/hb</code></span><span>Code: <code>analysis/Exp5_analysis</code></span></div>
+</header>
+
+<section id="overview">
+<h2>Overview</h2>
+<p><strong>Question.</strong> On resistant grape accessions some inoculated disks hold the mildew back and others become diseased. Which spectral changes in the leaf go with a successful defence, which go with disease, and when do they appear?</p>
+<p><strong>Approach.</strong> Each disk is scanned with HyperBird (400–900 nm) at 0, 1, 2, 3 and 6 dpi and imaged with BlackBird every day from 1 to 10 dpi. BlackBird gives each disk a severity score. Spectral features from each scan are then correlated with that score <em>within</em> each genotype, after removing the effect of isolate and of vein density, and a signal counts only if it repeats in both experiments.</p>
+<div class="flow" role="img" aria-label="Pipeline stages in order">
+  <span>Raw cubes</span><i>→</i><span>1 Calibrate + mask</span><i>→</i><span>2 Disk spectra + indices</span><i>→</i><span>5 Partial correlation</span><i>→</i><span>6 Robustness</span>
+</div>
+<div class="flow" role="img" aria-label="Side inputs">
+  <span>BlackBird images</span><i>→</i><span>3 Severity index</span><i>↘ 5</i>
+  <span>0 dpi NDVI map</span><i>→</i><span>4 Vein density</span><i>↘ 5</i>
+  <span>Masks + cubes</span><i>→</i><span>7 Frontier · 8 Hotspots</span>
+</div>
+</section>
+
+<section id="data">
+<h2>Data and experimental design</h2>
+<div class="tbl"><table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Experiments</td><td><span class="e4">Exp4</span> (<code>Exp4_11032026</code>) and <span class="e5">Exp5</span> (<code>Exp5_11102026</code>), same design, run a week apart</td></tr>
+<tr><td>Genotypes</td><td>Karadzhandal, LateVavilov, OlmoO35-11, SochalKaraKash (resistant) and Chardonnay (susceptible control)</td></tr>
+<tr><td>Isolates</td><td>7 <em>Erysiphe necator</em> isolates (e.g. 258, 281, 287, 288, 300, 301, G19); about 300 disks per experiment</td></tr>
+<tr><td>Hyperspectral</td><td>HyperBird V2, 0/1/2/3/6 dpi. Raw ENVI cubes, BIP, 2180 × 2180 px × 950 bands, 12-bit, ~9 GB each, with <code>001_black</code> and <code>002_white</code> references per folder</td></tr>
+<tr><td>Disease</td><td>BlackBird images 1–10 dpi, scored by two networks: hyphae (<code>Hyphal2019Net2</code>) and spores (<code>SporeNet3</code>)</td></tr>
+<tr><td>Disk identity</td><td>Sample name <code>&lt;id&gt;_&lt;Accession&gt;_&lt;Leaf#&gt;_&lt;Isolate&gt;</code>; the id is the scan position and links a disk across days and to BlackBird</td></tr>
+<tr><td>Raw data</td><td><code>/path/to/raw_data/&lt;Exp&gt;/</code>, BlackBird under <code>…/BlackBird/&lt;Exp&gt;/</code></td></tr>
+</table></div>
+<p class="note">The 0 dpi scan is taken after inoculation, not before. Differences at 0 dpi can be either a leaf state that predates infection or an early defence response that has already started; the data so far cannot tell these apart. Leaf age is not a factor: all leaves came from the same node on plants of the same age.</p>
+</section>
+
+<article class="stage" id="s1">
+<span class="num">Stage 1</span>
+<h2>Calibration and disk masks</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>Raw counts depend on lamp, sensor and exposure. Converting to reflectance makes days and experiments comparable. Masks decide which pixels count as the disk, as lesion, or as unreliable tissue, so every later number depends on them.</p></dd>
+<dt>How</dt><dd>
+<p><strong>Reflectance</strong> = (raw − black) / (white − black). White is averaged per sample column and band inside the round white target; black is averaged over lines without light leak. References are cached per folder in <code>batch_v1/refs/&lt;folder&gt;.npz</code>.</p>
+<p><strong>Masks</strong>, on a 4 × 4 binned NDVI map (545 × 545 px), found wherever the disk sits:</p>
+<ul>
+<li><code>green</code>: largest NDVI &gt; 0.4 component, closed across pale veins, holes filled.</li>
+<li><code>disk</code>: RANSAC circle fitted to the green outline, so lesions at the edge are kept.</li>
+<li><code>core</code>: the disk shrunk to drop the cut rim.</li>
+<li><code>lesion</code>: disk pixels with NDVI below the median green NDVI − 0.12; pale veins removed by opening, thin streaks and rims dropped.</li>
+<li><code>offangle</code>: healthy pixels whose NIR plateau (780–900 nm) is more than 20 % from the disk median. Meant to catch tilt, folds, shadow and glare.</li>
+</ul>
+<p>Outputs per disk: mean spectrum of all disk pixels (<code>spectra_mean.csv</code>), of disk minus lesion (<code>spectra_mean_green.csv</code>), QC columns (<code>circle_fill</code>, <code>frac_offangle</code>, <code>folded</code>, <code>lesion_frac</code>) and true-colour previews.</p>
+</dd>
+<dt>Tool</dt><dd><p><code>batch_spectra.py</code> (same code as pipeline stage 4, <code>exp5_pipeline/04_pixel_spectra.py</code>). Python: numpy, spectral (ENVI reader, memory-mapped), scikit-image (RANSAC circle), scipy.ndimage.</p>
+<pre>~/.venvs/hb/bin/python batch_spectra.py DATA_ROOT inventory_exp5.csv batch_v1</pre></dd>
+<dt>Output</dt><dd><p><code>batch_v1/</code>: <code>spectra_mean.csv</code>, <code>spectra_mean_green.csv</code>, <code>summary.csv</code>, <code>masks/&lt;key&gt;.npz</code> (packbits), <code>refs/</code>, <code>previews/</code>. Resumable; about 3 min per cube.</p></dd>
+</dl>
+<p class="note">The 20 % off-angle rule turned out too strict: it flags about 25 % of every disk (median 24 %, range 7–83 %), mostly veins and small areoles rather than curled tissue. Disk-level results use the whole disk and are not affected. The pixel analyses in stage 8 are being rerun with 40 %.</p>
+</article>
+
+<article class="stage" id="s2">
+<span class="num">Stage 2</span>
+<h2>Disk spectra and spectral indices</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>One spectrum per disk and day is the unit of analysis. Indices summarise known physiology (pigments, structure, photoprotection); 10-nm reflectance bins and their slopes catch changes no index was designed for.</p></dd>
+<dt>How</dt><dd>
+<p>From each disk-mean spectrum: about 80 indices following Zarco-Tejada et al. 2018 (Nature Plants 4: 432–439, Suppl. Table 1), plus ARI, CIgreen and CIELAB L*a*b* under D65. Also <code>R…</code> = reflectance in 10-nm bins and <code>dR…</code> = spectral slope in 10-nm bins.</p>
+<div class="tbl"><table>
+<tr><th>Feature</th><th>Formula</th><th>Reads as</th></tr>
+<tr><td>PRI</td><td>(R570 − R531) / (R570 + R531), ±5 nm windows</td><td>Higher = more photoprotection / lower light-use efficiency. Opposite sign to HyperBird's PRI</td></tr>
+<tr><td>PRIn</td><td>PRI / (RDVI · R700 / R670)</td><td>PRI corrected for canopy structure and chlorophyll</td></tr>
+<tr><td>NDVI</td><td>(R800 − R670) / (R800 + R670)</td><td>Green biomass</td></tr>
+<tr><td>NIR</td><td>mean R 760–880 nm</td><td>Mesophyll structure and air spaces</td></tr>
+<tr><td>CIgreen</td><td>R800 / R550 − 1</td><td>Chlorophyll</td></tr>
+<tr><td>VOG2</td><td>(R734 − R747) / (R715 + R726)</td><td>Red-edge shape (chlorophyll)</td></tr>
+</table></div></dd>
+<dt>Tool</dt><dd><pre>cd exp5_pipeline
+~/.venvs/hb/bin/python 05_indices.py results_2026-12-01/pixel</pre>
+<p>Formulas in <code>exp5_pipeline/indices.py</code>; <code>design.json</code> (folders, time points, name pattern) is read from the working folder or <code>$HB_DESIGN</code>.</p></dd>
+<dt>Output</dt><dd><p><code>&lt;results&gt;/pixel/indices.csv</code>: one row per disk × day.</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s3">
+<span class="num">Stage 3</span>
+<h2>Disease severity from BlackBird</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>A continuous severity score uses every disk, instead of dropping the middle as a defended/diseased split does, and it summarises the whole 1–10 dpi course rather than one day.</p></dd>
+<dt>How</dt><dd><p>Hyphae % per disk and day = 100 × infected patches / (infected + clear patches), recomputed from the counts. <strong>Severity index</strong> = slope of a straight line through the disk's daily hyphae % from 1 to 10 dpi (% per day), required ≥ 5 scored days. Spore rate is computed the same way.</p></dd>
+<dt>Tool</dt><dd><pre>cd exp5_pipeline
+~/.venvs/hb/bin/python 02_blackbird.py Exp5_..._Hyphal2019Net2.xlsx Exp5_..._SporeNet3.xlsx results_2026-12-01/blackbird</pre>
+<p>The slope is computed by <code>load()</code> in <code>exp45_genotype_perday.py</code>, which every later script reuses.</p></dd>
+<dt>Output</dt><dd><p><code>blackbird_long.csv</code> (disk × network × day), <code>disk_measures.csv</code> (one row per disk).</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s4">
+<span class="num">Stage 4</span>
+<h2>Vein density at 0 dpi</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>Disks with more veins develop more disease, and veins also change the disk's spectrum. Without accounting for them, a spectral feature can look linked to disease only because both follow vein density. How much veins explain varies widely: after isolate, from 0 % (Chardonnay, Exp4) to 66 % (Karadzhandal, Exp5).</p></dd>
+<dt>How</dt><dd><p>On the 0 dpi NDVI map (veins are darker ridges), a Sato ridge filter (σ 1–2 px) marks veins above the pooled 80th percentile; the skeleton is measured. <code>vein_len</code> = vein skeleton length per 1000 px of usable area. Thresholds are fixed once on the pooled 0 dpi disks of both experiments, so every disk is measured the same way.</p></dd>
+<dt>Tool</dt><dd><pre>~/.venvs/hb/bin/python exp45_leaf_veins.py leaf_traits</pre></dd>
+<dt>Output</dt><dd><p><code>leaf_traits/leaf_traits_0dpi.csv</code> (vein_len, vein_frac, areoles, major veins, texture).</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s5">
+<span class="num">Stage 5</span>
+<h2>Vein-normalised association with severity</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>The question is whether the spectrum says anything about disease that genotype, isolate and veins do not already explain. Working within genotype removes genotype differences; residualising removes isolate and veins; combining genotypes and experiments separates consistent signals from chance.</p></dd>
+<dt>How</dt><dd>
+<ol>
+<li><strong>Partial Spearman</strong>, per genotype × experiment: regress both the feature and the severity index on isolate dummies + <code>vein_len</code> (OLS) and correlate the residuals.</li>
+<li><strong>Columns</strong>: the value on each day (0, 1, 2, 3, 6 dpi); change from 0 dpi (0→1, 0→2, 0→3, 0→6); change between consecutive scans (1→2, 2→3, 3→6).</li>
+<li><strong>Combine</strong>: convert each p to a signed z and sum with Stouffer's method over the 4 resistant genotypes, per experiment and pooled (8 cells). Chardonnay is reported separately.</li>
+<li><strong>Multiple testing</strong>: Benjamini–Hochberg FDR within each column.</li>
+<li><strong>Replicated</strong> = p &lt; 0.05 with the same sign in both experiments.</li>
+</ol></dd>
+<dt>Tool</dt><dd><pre>~/.venvs/hb/bin/python exp45_vein_adjusted.py vein_adjusted          # raw vs isolate vs vein versions
+~/.venvs/hb/bin/python exp45_vein_adjusted_days.py vein_adjusted     # all day / change columns
+~/.venvs/hb/bin/python exp45_vein_adjusted_byexp.py vein_adjusted    # Stouffer per experiment</pre>
+<p>Python: pandas, scipy.stats (spearmanr, norm), statsmodels (multipletests).</p></dd>
+<dt>Output</dt><dd><p><code>days_partial.csv</code>, <code>days_stouffer.csv</code>, <code>days_stouffer_byexp.csv</code>, <code>days_replicated.csv</code>, heatmaps.</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s6">
+<span class="num">Stage 6</span>
+<h2>Robustness checks</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>A signal could come from faster disease in one experiment, or from fungus and lesion pixels sitting inside the disk mean. Each check removes one of those explanations.</p></dd>
+<dt>How</dt><dd>
+<p><strong>Per experiment.</strong> Run stage 5 for each experiment alone and line up the time windows, to see which signals shift (e.g. 0→1 in <span class="e4">Exp4</span> but 2→3 in <span class="e5">Exp5</span>).</p>
+<p><strong>Disease timing.</strong> Compare hyphae % by dpi and onset day (first dpi with ≥ 5 % and ≥ 20 % hyphae, disks that end ≥ 50 %) between experiments, per genotype (Mann–Whitney).</p>
+<p><strong>Lesion-free.</strong> Rebuild the inputs from <code>spectra_mean_green.csv</code> (disk minus lesion) with the pipeline's own index code, on the same disk-days, then rerun stage 5.</p></dd>
+<dt>Tool</dt><dd><pre>~/.venvs/hb/bin/python exp45_progress_compare.py progress_compare
+~/.venvs/hb/bin/python build_green_roots.py green_roots
+ROOTS=green ~/.venvs/hb/bin/python exp45_vein_adjusted_days.py vein_adjusted_green
+~/.venvs/hb/bin/python exp45_vein_adjusted_byexp.py vein_adjusted_green</pre></dd>
+<dt>Output</dt><dd><p><code>progress_compare/</code> (onset.csv, figure); <code>vein_adjusted_green/</code> (same tables as stage 5).</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s7">
+<span class="num">Stage 7</span>
+<h2>Pixel level: tissue at the mycelium frontier</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>A disk mean mixes infected and healthy tissue. Looking at pixels by distance from the colony shows whether the leaf reacts locally, ahead of the visible mycelium.</p></dd>
+<dt>How</dt><dd>
+<ol>
+<li>Export a compact per-pixel cube for each disk: same calibration, 2 × 2 binning, 48 bands of 10 nm (420–900 nm), float16.</li>
+<li>Map mycelium on each BlackBird image (random-forest patch model, 150 µm cells).</li>
+<li>Register each BlackBird image onto the HyperBird scan of the same disk and day (vein maps matched; mirrored, ±8°, fixed scale).</li>
+<li>Zones by distance from the colony edge: on colony; 10–150, 160–300, 310–600 µm; far = &gt; 600 µm from any mycelium. Control: colony map rotated 180°.</li>
+<li>Contrast zone vs far tissue on the same disk; average disks per leaf; Wilcoxon signed-rank across leaves.</li>
+</ol></dd>
+<dt>Tool</dt><dd><pre>~/.venvs/hb/bin/python bb_maps.py bb_align/bbmaps 4 1,2,3,6
+~/.venvs/hb/bin/python bb_align_run.py 0 1          # export + register, per worker
+~/.venvs/hb/bin/python bb_hb_zones_day.py bb_align/pixels bb_align/bbmaps bb_align/reg bb_align/day/zones.csv 4
+~/.venvs/hb/bin/python bb_zone_day_analysis.py bb_align/day/zones.csv bb_align/day</pre>
+<p><span class="e5">Exp5</span> only, 1/2/3/6 dpi (BlackBird starts at 1 dpi).</p></dd>
+<dt>Output</dt><dd><p><code>bb_align/day/</code>: zones.csv, results, frontier figures.</p></dd>
+</dl>
+</article>
+
+<article class="stage" id="s8">
+<span class="num">Stage 8</span>
+<h2>Pixel level: PRI / PRIn hotspots inside each disk</h2>
+<dl class="grid">
+<dt>Why</dt><dd><p>A local stress or defence response may show as spots of changed PRI that a disk mean averages away. This test needs no BlackBird image, so it covers 0 dpi and both experiments, and it uses the exact PRI bands.</p></dd>
+<dt>How</dt><dd>
+<ol>
+<li>From the raw cube: bands 531, 570, 635, 670, 685, 700, 800, 815, 835 nm, each a ±5 nm mean, 2 × 2 binned.</li>
+<li>Area = disk ∩ core, minus lesion and off-angle pixels, eroded 2 px.</li>
+<li>Per pixel: PRI, PRIn, NDVI, NIR (R800), red-trough slope (R685 − R635), NIR slope (R835 − R815).</li>
+<li>Per disk: mean, SD, MAD, skew, percentiles; hotspots = pixels more than 3 robust SD from their local mean (masked Gaussian, σ = 8 px), as share of area and as clusters ≥ 3 px per 10,000 px.</li>
+<li>Same partial correlation and Stouffer combination as stage 5, for 0, 1, 2 dpi and 0→1, 0→2, 1→2.</li>
+</ol>
+<p><strong>Mask sensitivity.</strong> The run is repeated with a 40 % off-angle threshold (keeps about 97 % of tissue instead of about 75 %) to see which results depend on the filter.</p></dd>
+<dt>Tool</dt><dd><pre>sh pixel_pri/run.sh                       # strict masks -> pixel_pri/Exp4, Exp5
+sh pixel_pri/run_loose.sh                 # 40 % off-angle -> pixel_pri_off40/
+~/.venvs/hb/bin/python exp45_pixel_pri_stats.py
+~/.venvs/hb/bin/python exp45_pixel_pri_diskmaps.py            # example disk maps
+~/.venvs/hb/bin/python exp45_pixel_pri_diskmaps_nofilter.py   # same, masks outlined</pre>
+<p>About 18–30 s per cube with 3 workers (NAS-bound); about 8 h for both experiments at 0–2 dpi. Resumable.</p></dd>
+<dt>Output</dt><dd><p><code>pixel_pri/&lt;Exp&gt;/json/</code> (per-disk stats), <code>maps/</code> (PRI, PRIn at bin 4), <code>pixel_pri/stats/</code> (partial.csv, stouffer.csv, heatmap, maps).</p></dd>
+</dl>
+</article>
+
+<section id="run">
+<h2>Reproduce it</h2>
+<h3>Environment</h3>
+<pre>python3.13 -m venv ~/.venvs/hb
+~/.venvs/hb/bin/pip install -r exp5_pipeline/requirements.txt
+# numpy 2.5.5 · pandas 3.1.1 · scipy 1.18.1 · statsmodels 0.15.0 · scikit-image 0.26.0 · spectral 0.26 · matplotlib 3.11.2 · openpyxl 3.1.5</pre>
+<h3>Order of work</h3>
+<div class="tbl"><table>
+<tr><th>Step</th><th>Command (from <code>Exp5_analysis/</code>)</th><th>Needs</th></tr>
+<tr><td>Inventory</td><td><code>exp5_pipeline/01_inventory.py</code></td><td>raw cube headers</td></tr>
+<tr><td>1 Calibrate, mask</td><td><code>batch_spectra.py ROOT inventory.csv batch_v1</code></td><td>raw cubes</td></tr>
+<tr><td>2 Indices</td><td><code>exp5_pipeline/05_indices.py results/pixel</code></td><td>stage 1</td></tr>
+<tr><td>3 Severity</td><td><code>exp5_pipeline/02_blackbird.py HYPH.xlsx SPORE.xlsx results/blackbird</code></td><td>BlackBird sheets</td></tr>
+<tr><td>4 Veins</td><td><code>exp45_leaf_veins.py leaf_traits</code></td><td>stage 1 masks</td></tr>
+<tr><td>5 Association</td><td><code>exp45_vein_adjusted_days.py vein_adjusted</code> then <code>_byexp.py</code></td><td>2, 3, 4</td></tr>
+<tr><td>6 Robustness</td><td><code>exp45_progress_compare.py</code>, <code>build_green_roots.py</code>, <code>ROOTS=green …</code></td><td>5</td></tr>
+<tr><td>7 Frontier</td><td><code>bb_maps.py</code>, <code>bb_align_run.py</code>, <code>bb_hb_zones_day.py</code>, <code>bb_zone_day_analysis.py</code></td><td>1, BlackBird PNGs</td></tr>
+<tr><td>8 Hotspots</td><td><code>pixel_pri/run.sh</code>, <code>exp45_pixel_pri_stats.py</code></td><td>1, 3, 4</td></tr>
+</table></div>
+<p>Exp4 runs the same scripts with <code>../Exp4_analysis/batch_v1</code> and <code>../Exp4_analysis/exp4_pipeline/results</code>. Scripts locate both experiments themselves through <code>EXP</code> in <code>exp45_genotype_perday.py</code>.</p>
+</section>
+
+<section id="results">
+<h2>Main results</h2>
+<h3>Hold in both experiments, after vein normalisation</h3>
+<ul>
+<li><strong>Every day, from 0 dpi:</strong> disks that later get more disease have lower NIR (725–885 nm) and R715, lower MCARI1 / MTVI1 / TVI / EVI, a flatter green peak (dR565–605), and higher PRIn and a*.</li>
+<li><strong>0→1:</strong> NIR-plateau slope (dR875) rises. <strong>2→3:</strong> red-edge / NIR slopes and R705–715 rise. <strong>3→6:</strong> slopes at 635–675 nm fall and at 485–505 nm rise, probably the fungus.</li>
+<li><strong>Timing:</strong> some changes come one interval earlier in Exp4. Faster disease explains this for Karadzhandal, LateVavilov and OlmoO35-11, not for SochalKaraKash.</li>
+<li><strong>Lesion-free:</strong> conclusions unchanged (pooled z r = 0.92 with the whole-disk version). Exp4's 1→2 reversal was lesion-driven.</li>
+<li><strong>Pixel level:</strong> PRIn is higher and patchier on more-diseased disks at 0–1 dpi in both experiments, and the extra patchiness fades from 1→2. NIR is lower on more-diseased disks pixel by pixel on every day.</li>
+<li><strong>Frontier (Exp5):</strong> blue and red reflectance rise inside the colony and stay raised to 600 µm; NIR, red edge and PRI show nothing consistent there.</li>
+</ul>
+<h3>Not reproducible</h3>
+<p>Raw PRI at 6 dpi (opposite signs), CRI indices, TCARI/OSAVI, mean raw PRI per pixel, and Exp5's red-trough change (Exp5 only).</p>
+</section>
+
+<section id="caveats">
+<h2>Caveats</h2>
+<ul>
+<li>0 dpi is after inoculation, so 0 dpi differences may be early defence or prior leaf state.</li>
+<li>The strict off-angle mask removes vein and areole tissue; NIR spread and NIR-hotspot metrics in stage 8 depend on it until the 40 % rerun is compared.</li>
+<li>The lesion mask at 0 dpi also removes pale, high-PRIn patches that cannot be fungal lesions yet; a variant that keeps them is untested.</li>
+<li>Pixel-level effects are modest (about 2 of 4 genotypes per experiment). Example disk maps illustrate, they do not prove.</li>
+<li>The frontier analysis covers Exp5 only and used 10-nm bins, which blur the 531/570 nm PRI bands.</li>
+</ul>
+</section>
+
+<footer>Source code and outputs: <code>/path/to/analysis/Exp5_analysis</code> and <code>Exp4_analysis</code>. Results pages: vein-normalisation summary and full defence report (claude.ai artifacts).</footer>
+</main>
+</div>

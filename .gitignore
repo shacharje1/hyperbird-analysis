@@ -3,3 +3,7 @@ check/
 __pycache__/
 *.pyc
 .DS_Store
+# Exp5 outputs and data are not tracked
+Exp5_vinesXpowderymildew/**/results*/
+Exp5_vinesXpowderymildew/**/*.npz
+Exp5_vinesXpowderymildew/**/*.csv
