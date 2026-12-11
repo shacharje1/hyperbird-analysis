@@ -1,0 +1,24 @@
+{
+  "experiment": "<name / date / drive>",
+  "notes": "<pathogen, inoculum, what the mock got, anything unusual>",
+  "name_regex": "^(?P<id>\\d+)-(?P<group>[^ _]+)[ _](?P<cond>[A-Za-z]+)",
+  "aliases": {"<misspelling>": "<canonical>"},
+  "display": {},
+  "series_format": "{group} {cond}",
+  "folders": [
+    {"path": "<folder relative to drive root>", "white": "<folder>/white.hdr", "black": "<folder>/black.hdr",
+     "time": "<e.g. 1 dpi>", "session": "<scan day / session; omit if one session per time>", "analyse": true}
+  ],
+  "first_scan": "<before | after inoculation: if after, the first time point is not a pre-inoculation baseline>",
+  "outcome": {"measure": "<optional: later measurement that defines classes, e.g. BlackBird hyphae % at 10 dpi>", "unit": "<pairing unit, e.g. leaf>",
+              "classes": {"defense": [null, 25], "disease": [50, null]}},
+  "times": ["<first time point>", "<...>", "<last time point>"],
+  "groups": [
+    {"series": "<group cond, exactly as built by series_format>", "label": "<readable label>",
+     "treatment": "<what it is>", "inoculated": true}
+  ],
+  "contrasts": [
+    {"title": "<question in words>", "a": "<series>", "b": "<series>"}
+  ],
+  "infection": {"inoculated": "<series>", "mock": "<series with same treatment, not inoculated>", "mock_treatment": "<e.g. water droplet>"}
+}

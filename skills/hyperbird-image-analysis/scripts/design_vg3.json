@@ -1,0 +1,35 @@
+{
+  "experiment": "VG3 leaf-disk inoculation assay, scanned 2025-07-10 (drive HDD012)",
+  "notes": "Design as worked out with the user in Oct 2026; no design file existed on the drive. Mock = water droplet. Meaning of the trailing _0/_1/_3 in names unknown.",
+  "name_regex": "^(?P<id>\\d+)-(?P<group>[^ _]+)[ _](?P<cond>[A-Za-z]+)",
+  "aliases": {"nIn": "nln"},
+  "display": {"nln": "nIn"},
+  "series_format": "{group} {cond}",
+  "folders": [
+    {"path": "20250710_VG3_0.5dpi/1", "white": "20250710_VG3_0.5dpi/1/process_roi/white.hdr",
+     "black": "20250710_VG3_0.5dpi/1/black.hdr", "time": "0.5 dpi", "session": "0.5 dpi (part 1)",
+     "comment": "IDs 3-157; HyperBird used 1/white.hdr, which now lives in process_roi/"},
+    {"path": "20250710_0.5dpi_pt2", "white": "20250710_0.5dpi_pt2/white.hdr", "black": "20250710_0.5dpi_pt2/black.hdr",
+     "time": "0.5 dpi", "session": "0.5 dpi (part 2)", "comment": "IDs 158-291, a different scan day"},
+    {"path": "recupero_VG3_1.5dpi_precisi", "white": "recupero_VG3_1.5dpi_precisi/white.hdr",
+     "black": "recupero_VG3_1.5dpi_precisi/black.hdr", "time": "1.5 dpi", "session": "1.5 dpi",
+     "comment": "same disks re-imaged"},
+    {"path": "20250710_VG3_0.5dpi/1/process_roi", "white": "20250710_VG3_0.5dpi/1/process_roi/white.hdr",
+     "black": "20250710_VG3_0.5dpi/1/process_roi/black.hdr", "time": "0.5 dpi", "analyse": false,
+     "comment": "the lab's own ROI time-series test; processed but not in the stats"}
+  ],
+  "times": ["0.5 dpi", "1.5 dpi"],
+  "groups": [
+    {"series": "Bio In", "label": "Bio In (biological)", "treatment": "biological fungicide", "inoculated": true},
+    {"series": "C In", "label": "C In (untreated)", "treatment": "untreated", "inoculated": true},
+    {"series": "GS In", "label": "GS In (fungicide)", "treatment": "grower-standard fungicide", "inoculated": true},
+    {"series": "GS nln", "label": "GS nIn (fungicide, not inoc.)", "treatment": "grower-standard fungicide", "inoculated": false}
+  ],
+  "contrasts": [
+    {"title": "Biological vs untreated", "a": "Bio In", "b": "C In"},
+    {"title": "Fungicide vs untreated", "a": "GS In", "b": "C In"},
+    {"title": "Biological vs fungicide", "a": "Bio In", "b": "GS In"},
+    {"title": "Inoculated vs mock (fungicide)", "a": "GS In", "b": "GS nln"}
+  ],
+  "infection": {"inoculated": "GS In", "mock": "GS nln", "mock_treatment": "water droplet"}
+}

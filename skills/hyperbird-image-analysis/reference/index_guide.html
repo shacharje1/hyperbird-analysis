@@ -1,0 +1,388 @@
+<title>HyperBird Index Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab reference sheet — one spectrum figure that maps every index to its bands, then index cards grouped by what they measure, then short cautions. */
+:root {
+  --bg: #f5f7f4;
+  --surface: #ffffff;
+  --ink: #18201b;
+  --muted: #5a675e;
+  --line: #d9e0da;
+  --accent: #1f6b45;
+  --accent-soft: #e2efe6;
+  --good: #1f6b45;
+  --good-bg: #e2efe6;
+  --warn: #9a4a07;
+  --warn-bg: #fbecd9;
+  --mid: #6b5a00;
+  --mid-bg: #f6efc9;
+  --curve: #1f6b45;
+  --wl500: #0b9c8f; --wl510: #109a5f; --wl531: #3a9f22; --wl550: #7c9f0c;
+  --wl570: #a89200; --wl670: #d0301d; --wl680: #b42415; --wl700: #8f1c14;
+  --wl750: #7b4466; --wl800: #5c4c7c;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613; --surface: #18201b; --ink: #e6ece7; --muted: #9aa89e; --line: #2b362f;
+    --accent: #7ccc9c; --accent-soft: #1d3326; --good: #7ccc9c; --good-bg: #1d3326;
+    --warn: #f0a868; --warn-bg: #3a2614; --mid: #e3cc5c; --mid-bg: #352f12; --curve: #7ccc9c;
+    --wl500: #3fd6c6; --wl510: #3fd68f; --wl531: #6fd64f; --wl550: #b5d63a;
+    --wl570: #e0c93a; --wl670: #ff6a55; --wl680: #f0523f; --wl700: #d9473b;
+    --wl750: #c785ad; --wl800: #a596d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111613; --surface: #18201b; --ink: #e6ece7; --muted: #9aa89e; --line: #2b362f;
+  --accent: #7ccc9c; --accent-soft: #1d3326; --good: #7ccc9c; --good-bg: #1d3326;
+  --warn: #f0a868; --warn-bg: #3a2614; --mid: #e3cc5c; --mid-bg: #352f12; --curve: #7ccc9c;
+  --wl500: #3fd6c6; --wl510: #3fd68f; --wl531: #6fd64f; --wl550: #b5d63a;
+  --wl570: #e0c93a; --wl670: #ff6a55; --wl680: #f0523f; --wl700: #d9473b;
+  --wl750: #c785ad; --wl800: #a596d6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 56px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; }
+h2 { font-size: 22px; }
+h3 { font-size: 20px; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.lede { max-width: 64ch; color: var(--muted); font-size: 16px; }
+header { display: grid; gap: 12px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* Spectrum figure */
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+.figure-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 500 13px var(--font-mono); padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.svg-scroll { overflow-x: auto; }
+svg.spec { width: 100%; min-width: 560px; height: auto; display: block; }
+svg.spec text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+svg.spec .region { font-family: var(--font-body); font-size: 11.5px; fill: var(--muted); }
+svg.spec .grid { stroke: var(--line); stroke-width: 1; }
+svg.spec .curve { fill: none; stroke: var(--curve); stroke-width: 2.4; }
+svg.spec .area { fill: var(--accent-soft); }
+svg.spec .band line { stroke-width: 2; opacity: 0.28; transition: opacity .15s; }
+svg.spec .band circle { stroke: var(--surface); stroke-width: 1.5; opacity: 0.35; transition: opacity .15s; }
+svg.spec .band text { opacity: 0; font-weight: 500; transition: opacity .15s; }
+svg.spec .band.on line { opacity: 1; }
+svg.spec .band.on circle { opacity: 1; }
+svg.spec .band.on text { opacity: 1; fill: var(--ink); }
+.caption { font-size: 13px; color: var(--muted); }
+.formula-live { font-size: 14px; min-height: 1.5em; }
+
+/* Cards */
+.group { display: grid; gap: 14px; }
+.group-head { display: grid; gap: 4px; }
+.group-head p { color: var(--muted); max-width: 70ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px;
+  display: grid; gap: 12px; align-content: start; cursor: pointer; min-width: 0;
+}
+.card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.card-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.card-top .full { font-size: 13px; color: var(--muted); }
+.pill { font: 500 11.5px var(--font-mono); padding: 3px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em; }
+.pill.robust { background: var(--good-bg); color: var(--good); }
+.pill.fragile { background: var(--warn-bg); color: var(--warn); }
+.pill.careful { background: var(--mid-bg); color: var(--mid); }
+.formula {
+  font-family: var(--font-mono); font-size: 15px; padding: 12px 14px; border-radius: 8px;
+  background: var(--bg); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-x: auto;
+}
+.frac { display: inline-grid; text-align: center; vertical-align: middle; }
+.frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 2px; }
+.frac > span:last-child { padding: 2px 4px 0; }
+.frac.small { font-size: 13px; }
+sub { font-size: 0.72em; }
+.b { font-weight: 500; }
+.meaning { font-size: 15px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.watch { font-size: 13.5px; border-top: 1px dashed var(--line); padding-top: 10px; color: var(--ink); }
+.watch b { color: var(--warn); font-weight: 600; }
+
+/* Table */
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+td.z { color: var(--good); font-weight: 600; }
+td.hi { color: var(--warn); font-weight: 600; }
+
+/* Notes */
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+.notes li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+.notes li b { font-weight: 600; }
+.notes li span { color: var(--muted); font-size: 14px; }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Reference · 7 indices from hyperbird_index_maps.py</span>
+    <h1>HyperBird Index Guide</h1>
+    <p class="lede">Each vegetation index turns reflectance at a few wavelengths into one number tied to a pigment or a plant process. Below: what each index reads, where on the leaf spectrum it looks, and what can fool it.</p>
+  </header>
+
+  <section class="figure" aria-labelledby="fig-title">
+    <div class="figure-head">
+      <h2 id="fig-title">Where each index looks</h2>
+      <div class="chips" role="group" aria-label="Highlight an index">
+        <button class="chip" data-idx="all" aria-pressed="true" id="chip-all">All</button>
+        <button class="chip" data-idx="NDVI" aria-pressed="false" id="chip-NDVI">NDVI</button>
+        <button class="chip" data-idx="CIgreen" aria-pressed="false" id="chip-CIgreen">CIgreen</button>
+        <button class="chip" data-idx="CRI1" aria-pressed="false" id="chip-CRI1">CRI1</button>
+        <button class="chip" data-idx="CRI2" aria-pressed="false" id="chip-CRI2">CRI2</button>
+        <button class="chip" data-idx="ARI" aria-pressed="false" id="chip-ARI">ARI</button>
+        <button class="chip" data-idx="PRI" aria-pressed="false" id="chip-PRI">PRI</button>
+        <button class="chip" data-idx="PSRI" aria-pressed="false" id="chip-PSRI">PSRI</button>
+      </div>
+    </div>
+    <div class="svg-scroll">
+      <svg class="spec" id="spec" viewBox="0 0 860 330" role="img" aria-label="Leaf reflectance spectrum from 400 to 900 nanometres with the bands used by each index marked"></svg>
+    </div>
+    <p class="formula-live" id="formula-live"></p>
+    <p class="caption">Curve: calibrated mean reflectance of leaf disk <code>003-GS nln_</code> (folder 20250710_VG3_0.5dpi/1). Low in the blue and red where pigments absorb, a green peak near 555 nm, the red edge at 690–730 nm, and a high near-infrared plateau from leaf cell structure.</p>
+  </section>
+
+  <section class="group" aria-labelledby="g1">
+    <div class="group-head">
+      <span class="eyebrow">Group 1</span>
+      <h2 id="g1">Greenness and chlorophyll</h2>
+      <p>How much healthy, chlorophyll-rich tissue there is. Both compare the bright near-infrared plateau with a visible band that chlorophyll absorbs.</p>
+    </div>
+    <div class="cards">
+      <article class="card" data-idx="NDVI" tabindex="0" id="card-NDVI">
+        <div class="card-top">
+          <div><h3>NDVI</h3><div class="full">Normalized Difference Vegetation Index</div></div>
+          <span class="pill robust">Robust</span>
+        </div>
+        <div class="formula"><span class="frac"><span>R<sub>800</sub> − R<sub>670</sub></span><span>R<sub>800</sub> + R<sub>670</sub></span></span></div>
+        <p class="meaning"><span class="b">General greenness.</span> Higher = greener, healthier tissue. Drops with yellowing (chlorosis) or dead tissue (necrosis).</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>0 – 1</dd><dt>Your leaf</dt><dd>0.62</dd></dl>
+        <p class="watch"><b>Watch:</b> saturates when chlorophyll is high; small real differences get squashed near the top. Use CIgreen there.</p>
+      </article>
+      <article class="card" data-idx="CIgreen" tabindex="0" id="card-CIgreen">
+        <div class="card-top">
+          <div><h3>CIgreen</h3><div class="full">Green Chlorophyll Index</div></div>
+          <span class="pill robust">Robust</span>
+        </div>
+        <div class="formula"><span class="frac"><span>R<sub>800</sub></span><span>R<sub>550</sub></span></span><span>− 1</span></div>
+        <p class="meaning"><span class="b">Chlorophyll amount.</span> Higher = more chlorophyll. Keeps rising where NDVI has flattened out.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>0 – 2</dd><dt>Your leaf</dt><dd>0.73</dd></dl>
+        <p class="watch"><b>Watch:</b> no upper limit, so a few odd pixels can pull a mean up. Check the spread, not only the mean.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="g2">
+    <div class="group-head">
+      <span class="eyebrow">Group 2</span>
+      <h2 id="g2">Pigments: carotenoids and anthocyanins</h2>
+      <p>Built from 1/R terms, which subtract chlorophyll's effect to isolate another pigment. Useful, but the least forgiving of the set.</p>
+    </div>
+    <div class="cards">
+      <article class="card" data-idx="CRI1" tabindex="0" id="card-CRI1">
+        <div class="card-top">
+          <div><h3>CRI1</h3><div class="full">Carotenoid Reflectance Index 1</div></div>
+          <span class="pill fragile">Fragile</span>
+        </div>
+        <div class="formula"><span class="frac small"><span>1</span><span>R<sub>510</sub></span></span><span>−</span><span class="frac small"><span>1</span><span>R<sub>550</sub></span></span></div>
+        <p class="meaning"><span class="b">Carotenoids</span> (yellow-orange pigments), with chlorophyll removed via 550 nm. Higher = more carotenoids.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>−5 – 5</dd><dt>Your leaf</dt><dd>4.1</dd></dl>
+        <p class="watch"><b>Watch:</b> 510 nm is a dark band (R ≈ 0.11). A 0.005 error there shifts CRI1 by about 9%.</p>
+      </article>
+      <article class="card" data-idx="CRI2" tabindex="0" id="card-CRI2">
+        <div class="card-top">
+          <div><h3>CRI2</h3><div class="full">Carotenoid Reflectance Index 2</div></div>
+          <span class="pill fragile">Fragile</span>
+        </div>
+        <div class="formula"><span class="frac small"><span>1</span><span>R<sub>510</sub></span></span><span>−</span><span class="frac small"><span>1</span><span>R<sub>700</sub></span></span></div>
+        <p class="meaning"><span class="b">Carotenoids</span>, with chlorophyll removed via the 700 nm red edge instead. Higher = more carotenoids.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>−5 – 5</dd><dt>Your leaf</dt><dd>3.0</dd></dl>
+        <p class="watch"><b>Watch:</b> the most noise-sensitive index here: 0.005 at 510 nm moves it about 12%. 700 nm also sits on the steep red edge.</p>
+      </article>
+      <article class="card" data-idx="ARI" tabindex="0" id="card-ARI">
+        <div class="card-top">
+          <div><h3>ARI</h3><div class="full">Anthocyanin Reflectance Index</div></div>
+          <span class="pill fragile">Fragile</span>
+        </div>
+        <div class="formula"><span class="frac small"><span>1</span><span>R<sub>550</sub></span></span><span>−</span><span class="frac small"><span>1</span><span>R<sub>700</sub></span></span></div>
+        <p class="meaning"><span class="b">Anthocyanins</span> (red-purple stress and defense pigments). Higher = more anthocyanin; rising toward or above 0 signals build-up.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>−2 – 2</dd><dt>Your leaf</dt><dd>−1.13 (green, low anthocyanin)</dd></dl>
+        <p class="watch"><b>Watch:</b> a calibration gain error carries through one-to-one (5% off → about 5% off). Compare within a scan session.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="g3">
+    <div class="group-head">
+      <span class="eyebrow">Group 3</span>
+      <h2 id="g3">Stress and ageing</h2>
+      <p>How the tissue is functioning or declining, rather than how much pigment it has. Both rely on small differences between nearby bands.</p>
+    </div>
+    <div class="cards">
+      <article class="card" data-idx="PRI" tabindex="0" id="card-PRI">
+        <div class="card-top">
+          <div><h3>PRI</h3><div class="full">Photochemical Reflectance Index</div></div>
+          <span class="pill careful">Handle with care</span>
+        </div>
+        <div class="formula"><span class="frac"><span>R<sub>531</sub> − R<sub>570</sub></span><span>R<sub>531</sub> + R<sub>570</sub></span></span></div>
+        <p class="meaning"><span class="b">Photosynthetic efficiency</span> through the xanthophyll cycle. Falls under stress, often before symptoms are visible.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>−0.1 – 0.1</dd><dt>Your leaf</dt><dd>−0.028</dd></dl>
+        <p class="watch"><b>Watch:</b> a tiny signal that responds within minutes to light. Keep lighting and time-to-scan the same; average ±5 nm.</p>
+      </article>
+      <article class="card" data-idx="PSRI" tabindex="0" id="card-PSRI">
+        <div class="card-top">
+          <div><h3>PSRI</h3><div class="full">Plant Senescence Reflectance Index</div></div>
+          <span class="pill careful">Handle with care</span>
+        </div>
+        <div class="formula"><span class="frac"><span>R<sub>680</sub> − R<sub>500</sub></span><span>R<sub>750</sub></span></span></div>
+        <p class="meaning"><span class="b">Senescence:</span> carotenoids left behind as chlorophyll breaks down. Higher = older or dying tissue.</p>
+        <dl class="facts"><dt>HyperBird scale</dt><dd>−0.1 – 0.5</dd><dt>Your leaf</dt><dd>−0.021</dd></dl>
+        <p class="watch"><b>Watch:</b> near zero in healthy tissue, so noise can flip its sign. Report differences, not percent changes; average ±5 nm.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="t1">
+    <div class="group-head">
+      <span class="eyebrow">Stress test on your leaf</span>
+      <h2 id="t1">How much each index moves when the data is slightly off</h2>
+      <p>Change in each index for <code>003-GS nln_</code> after one deliberate error. Ratios cancel a uniform gain error; 1/R indices do not.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Index</th><th>White reference 5% off</th><th>+0.005 offset, all bands</th><th>+0.005 noise at one band</th></tr></thead>
+        <tbody>
+          <tr><td>NDVI</td><td class="z">0%</td><td>−2.2%</td><td>0% (510 nm not used)</td></tr>
+          <tr><td>CIgreen</td><td class="z">0%</td><td>−2.3%</td><td>0% (510 nm not used)</td></tr>
+          <tr><td>PRI</td><td class="z">0%</td><td>+2.5%</td><td>0% (510 nm not used)</td></tr>
+          <tr><td>PSRI</td><td class="z">0%</td><td>+1.3%</td><td class="hi">±0.013 at 500 nm, larger than the value</td></tr>
+          <tr><td>ARI</td><td class="hi">−5.3%</td><td>+5.1%</td><td>0% (510 nm not used)</td></tr>
+          <tr><td>CRI1</td><td class="hi">+5.3%</td><td class="hi">−6.4%</td><td class="hi">−9.1% at 510 nm</td></tr>
+          <tr><td>CRI2</td><td class="hi">+5.3%</td><td class="hi">−7.0%</td><td class="hi">−12.5% at 510 nm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="n1">
+    <div class="group-head">
+      <span class="eyebrow">Short notes</span>
+      <h2 id="n1">Before you trust a number</h2>
+    </div>
+    <ul class="notes">
+      <li><b>Ratios forgive; reciprocals don't.</b><span>NDVI, CIgreen and PRI cancel calibration gain. ARI and the CRIs inherit it.</span></li>
+      <li><b>Dark bands amplify errors.</b><span>Error in 1/R grows with 1/R². 510 nm is the darkest band these indices use.</span></li>
+      <li><b>Compare within a session.</b><span>Each folder has its own white and black. Trust group differences within a folder over absolute values across folders.</span></li>
+      <li><b>Index of the mean ≠ mean of the index.</b><span>Nonlinear indices give different answers. Say which one you report, and keep it consistent.</span></li>
+      <li><b>Average narrow bands.</b><span>Use ±5 nm windows (about 15 bands) for PRI, PSRI and the CRIs to cut pixel noise.</span></li>
+      <li><b>Stay within 400–900 nm.</b><span>Above 900 nm the white reference is barely above the dark, so reflectance there is mostly noise.</span></li>
+      <li><b>Same mask for every sample.</b><span>Edges, veins and necrotic rims shift the mean. Apply one mask rule to all cubes.</span></li>
+      <li><b>Keep lighting constant for PRI.</b><span>It tracks the leaf's light state in minutes, so time between handling and scanning matters.</span></li>
+    </ul>
+  </section>
+
+  <footer>Formulas as implemented in <code>hyperbird_index_maps.py</code> (single nearest band unless noted). Example values and stress tests from the calibrated mean tissue spectrum of <code>003-GS nln_</code>, white averaged inside the round reference target. Scales are the fixed colour ranges HyperBird uses for its index maps, with reflectance as a 0–1 fraction; values in papers that use percent reflectance differ for the 1/R indices.</footer>
+</div>
+
+<script>
+const PTS = [[400.6,0.062],[403.1,0.0616],[405.7,0.0612],[408.2,0.0609],[410.8,0.0616],[413.3,0.0623],[415.9,0.0634],[418.4,0.0642],[421.0,0.0654],[423.5,0.0661],[426.1,0.0668],[428.6,0.0677],[431.1,0.0684],[433.7,0.0691],[436.2,0.0697],[438.8,0.0707],[441.3,0.0717],[443.9,0.073],[446.4,0.0746],[449.0,0.076],[451.5,0.0775],[454.1,0.0786],[456.6,0.0794],[459.1,0.0799],[461.7,0.0798],[464.2,0.08],[466.8,0.0801],[469.3,0.0802],[471.9,0.0805],[474.4,0.081],[477.0,0.0816],[479.5,0.0822],[482.1,0.0824],[484.6,0.0828],[487.1,0.0833],[489.7,0.0841],[492.2,0.0853],[494.8,0.087],[497.3,0.0892],[499.9,0.0923],[502.4,0.096],[505.0,0.1007],[507.5,0.1065],[510.1,0.1133],[512.6,0.1213],[515.1,0.1306],[517.7,0.1405],[520.2,0.1508],[522.8,0.1612],[525.3,0.171],[527.9,0.1793],[530.4,0.1867],[533.0,0.1927],[535.5,0.1972],[538.1,0.2007],[540.6,0.2038],[543.1,0.2062],[545.7,0.2079],[548.2,0.2101],[550.8,0.2122],[553.3,0.2134],[555.9,0.214],[558.4,0.2135],[561.0,0.2117],[563.5,0.2089],[566.1,0.2055],[568.6,0.2016],[571.1,0.1966],[573.7,0.1908],[576.2,0.1857],[578.8,0.181],[581.3,0.1768],[583.9,0.1729],[586.4,0.17],[589.0,0.1676],[591.5,0.1655],[594.1,0.1636],[596.6,0.1623],[599.1,0.1615],[601.7,0.1604],[604.2,0.1588],[606.8,0.157],[609.3,0.1546],[611.9,0.1515],[614.4,0.1479],[617.0,0.1445],[619.5,0.1414],[622.1,0.1391],[624.6,0.1374],[627.1,0.1362],[629.7,0.1356],[632.2,0.1354],[634.8,0.1347],[637.3,0.1327],[639.9,0.1296],[642.4,0.1257],[645.0,0.1215],[647.5,0.117],[650.1,0.113],[652.6,0.1099],[655.1,0.1076],[657.7,0.1051],[660.2,0.1014],[662.8,0.0971],[665.3,0.0928],[667.9,0.0893],[670.4,0.0869],[673.0,0.0854],[675.5,0.0845],[678.1,0.0844],[680.6,0.0846],[683.1,0.086],[685.7,0.0894],[688.2,0.0955],[690.8,0.1056],[693.3,0.12],[695.9,0.1383],[698.4,0.1596],[701.0,0.1826],[703.5,0.2054],[706.1,0.2265],[708.6,0.246],[711.1,0.2645],[713.7,0.2822],[716.2,0.2983],[718.8,0.3123],[721.3,0.324],[723.9,0.3342],[726.4,0.343],[729.0,0.3508],[731.5,0.3569],[734.1,0.3615],[736.6,0.3651],[739.1,0.368],[741.7,0.3705],[744.2,0.3723],[746.8,0.3736],[749.3,0.3742],[751.9,0.3739],[754.4,0.3733],[757.0,0.3725],[759.5,0.3716],[762.1,0.3714],[764.6,0.3717],[767.1,0.3723],[769.7,0.3726],[772.2,0.3725],[774.8,0.3725],[777.3,0.3722],[779.9,0.3723],[782.4,0.3724],[785.0,0.3724],[787.5,0.3715],[790.1,0.3701],[792.6,0.3686],[795.1,0.3674],[797.7,0.3665],[800.2,0.366],[802.8,0.3655],[805.3,0.3653],[807.9,0.3646],[810.4,0.3636],[813.0,0.3627],[815.5,0.3624],[818.1,0.3624],[820.6,0.3624],[823.1,0.3618],[825.7,0.3608],[828.2,0.3594],[830.8,0.358],[833.3,0.3573],[835.9,0.3565],[838.4,0.3562],[841.0,0.3556],[843.5,0.3548],[846.1,0.3533],[848.6,0.3523],[851.1,0.3507],[853.7,0.3485],[856.2,0.347],[858.8,0.3457],[861.3,0.3443],[863.9,0.3431],[866.4,0.3425],[869.0,0.3415],[871.5,0.3408],[874.1,0.3397],[876.6,0.339],[879.1,0.3375],[881.7,0.3364],[884.2,0.3349],[886.8,0.333],[889.3,0.3311],[891.9,0.3275],[894.4,0.325],[897.0,0.3228],[899.5,0.3213]];
+const BANDS = { 500: 0.0923, 510: 0.1133, 531: 0.1884, 550: 0.2118, 570: 0.1993, 670: 0.0873, 680: 0.0845, 700: 0.1709, 750: 0.3742, 800: 0.3668 };
+const USES = {
+  NDVI: [800, 670], CIgreen: [800, 550], CRI1: [510, 550], CRI2: [510, 700],
+  ARI: [550, 700], PRI: [531, 570], PSRI: [680, 500, 750]
+};
+const FORMULA = {
+  NDVI: "NDVI = (R800 − R670) / (R800 + R670) = (0.367 − 0.087) / (0.367 + 0.087) = 0.62",
+  CIgreen: "CIgreen = R800 / R550 − 1 = 0.367 / 0.212 − 1 = 0.73",
+  CRI1: "CRI1 = 1/R510 − 1/R550 = 8.83 − 4.72 = 4.11",
+  CRI2: "CRI2 = 1/R510 − 1/R700 = 8.83 − 5.85 = 2.98",
+  ARI: "ARI = 1/R550 − 1/R700 = 4.72 − 5.85 = −1.13",
+  PRI: "PRI = (R531 − R570) / (R531 + R570) = (0.188 − 0.199) / (0.188 + 0.199) = −0.028",
+  PSRI: "PSRI = (R680 − R500) / R750 = (0.085 − 0.092) / 0.374 = −0.021"
+};
+// plot frame
+const X0 = 50, X1 = 840, Y0 = 290, Y1 = 30, WMIN = 400, WMAX = 900, RMAX = 0.4;
+const sx = w => X0 + (w - WMIN) / (WMAX - WMIN) * (X1 - X0);
+const sy = r => Y0 - r / RMAX * (Y0 - Y1);
+const svg = document.getElementById("spec");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+for (let r = 0; r <= RMAX + 1e-9; r += 0.1) {
+  el("line", { x1: X0, x2: X1, y1: sy(r), y2: sy(r), class: "grid" });
+  el("text", { x: X0 - 8, y: sy(r) + 4, "text-anchor": "end" }).textContent = r.toFixed(1);
+}
+for (let w = 400; w <= 900; w += 100) {
+  el("text", { x: sx(w), y: Y0 + 18, "text-anchor": "middle" }).textContent = w;
+}
+el("text", { x: (X0 + X1) / 2, y: Y0 + 36, "text-anchor": "middle" }).textContent = "wavelength (nm)";
+const yl = el("text", { x: 14, y: (Y0 + Y1) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(Y0 + Y1) / 2})` });
+yl.textContent = "reflectance";
+
+const d = PTS.map(([w, r], i) => `${i ? "L" : "M"}${sx(w).toFixed(1)},${sy(r).toFixed(1)}`).join(" ");
+el("path", { d: `${d} L${sx(PTS[PTS.length - 1][0]).toFixed(1)},${Y0} L${sx(PTS[0][0]).toFixed(1)},${Y0} Z`, class: "area" });
+el("path", { d, class: "curve" });
+
+const regions = [[450, 0.125, "pigments absorb"], [555, 0.245, "green peak"], [655, 0.045, "red well"], [705, 0.12, "red edge"], [830, 0.395, "NIR plateau (cell structure)"]];
+for (const [w, r, t] of regions) el("text", { x: sx(w), y: sy(r), "text-anchor": "middle", class: "region" }).textContent = t;
+
+const bandG = {};
+for (const [w, r] of Object.entries(BANDS)) {
+  const g = el("g", { class: "band on", "data-w": w });
+  const col = `var(--wl${w})`;
+  el("line", { x1: sx(+w), x2: sx(+w), y1: Y0, y2: Y1 + 6, stroke: col }, g);
+  el("circle", { cx: sx(+w), cy: sy(r), r: 5, fill: col }, g);
+  const above = [550, 570, 750, 800, 531].includes(+w);
+  const lab = el("text", { x: sx(+w), y: above ? sy(r) - 12 : sy(r) + 20, "text-anchor": "middle" }, g);
+  lab.textContent = w;
+  bandG[w] = g;
+}
+
+const live = document.getElementById("formula-live");
+function select(idx) {
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.idx === idx)));
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("on", c.dataset.idx === idx));
+  const on = idx === "all" ? Object.keys(BANDS).map(Number) : USES[idx];
+  for (const w in bandG) bandG[w].classList.toggle("on", on.includes(+w));
+  live.innerHTML = idx === "all"
+    ? "Pick an index to see its bands and its value on this leaf."
+    : `<span class="mono">${FORMULA[idx]}</span>`;
+}
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => select(c.dataset.idx)));
+document.querySelectorAll(".card").forEach(c => {
+  c.addEventListener("click", () => { select(c.dataset.idx); document.getElementById("fig-title").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } });
+});
+select("all");
+</script>
